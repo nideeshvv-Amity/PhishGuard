@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhishGuard – URL Phishing Checker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="logo">🛡️</div>
+      <h1>PhishGuard</h1>
+      <p class="tagline">Paste a link to check whether it looks safe or like a phishing attempt.</p>
+    </header>
+
+    <form method="post" class="card check-form">
+      <input type="text" name="url" placeholder="e.g. https://example.com/login" value="{{ url }}" required autofocus>
+      <button type="submit">Check</button>
+    </form>
+
+    {% if result %}
+    <section class="card result {{ 'danger' if result.phishing else 'safe' }}">
+      <div class="verdict">
+        <span class="badge">{{ 'Likely Phishing' if result.phishing else 'Safe' }}</span>
+        <span class="prob">{{ result.percent }}% phishing probability</span>
+      </div>
+      <div class="meter"><div class="fill" style="width: {{ result.percent }}%"></div></div>
+      <p class="checked-url">{{ url }}</p>
+
+      <h2>Why?</h2>
+      <ul class="reasons">
+        {% for kind, text in result.reasons %}
+        <li class="{{ kind }}">{{ text }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </main>
+
+  <footer>PhishGuard – BCA Major Project, Amity University Online</footer>
+</body>
+</html>
