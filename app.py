@@ -1,11 +1,11 @@
-import os, re, math
+import os
 import warnings
-from urllib.parse import urlparse
-from collections import Counter
 
 import joblib
 import pandas as pd
 from flask import Flask, render_template, request
+
+from features import extract_features
 
 warnings.filterwarnings("ignore", category=UserWarning)
 
@@ -15,39 +15,6 @@ MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "phishguar
 bundle = joblib.load(MODEL_PATH)
 model = bundle["model"]
 columns = bundle["columns"]
-
-
-def extract_features(url):
-    u = str(url).strip()
-    if not u.lower().startswith(("http://", "https://")):
-        u = "http://" + u
-    p = urlparse(u)
-    host = p.netloc.lower()
-    path = p.path + ("?" + p.query if p.query else "")
-    low = u.lower()
-    f = {}
-    f["length_url"] = len(u)
-    f["length_host"] = len(host)
-    f["length_path"] = len(path)
-    for name, ch in [("dots", "."), ("hyphens", "-"), ("at", "@"), ("qm", "?"),
-                     ("and", "&"), ("eq", "="), ("underscore", "_"), ("tilde", "~"),
-                     ("percent", "%"), ("slash", "/"), ("colon", ":"),
-                     ("semicolon", ";"), ("www", "www"), ("com", ".com")]:
-        f["nb_" + name] = low.count(ch)
-    f["https"] = 1 if p.scheme == "https" else 0
-    f["ip_in_host"] = 1 if re.fullmatch(r"\d{1,3}(\.\d{1,3}){3}(:\d+)?", host) else 0
-    f["nb_subdomains"] = max(host.count(".") - 1, 0)
-    f["ratio_digits_url"] = sum(c.isdigit() for c in u) / len(u)
-    f["ratio_digits_host"] = sum(c.isdigit() for c in host) / max(len(host), 1)
-    f["has_port"] = 1 if re.search(r":\d+$", host) else 0
-    f["punycode"] = 1 if "xn--" in host else 0
-    f["shortener"] = 1 if any(s in host for s in ["bit.ly", "goo.gl", "tinyurl", "t.co", "ow.ly", "is.gd", "cutt.ly"]) else 0
-    f["suspicious_words"] = sum(w in low for w in ["login", "verify", "secure", "account", "update",
-                                                    "bank", "signin", "confirm", "paypal", "free"])
-    f["hyphen_in_host"] = 1 if "-" in host else 0
-    counts = Counter(host)
-    f["host_entropy"] = -sum((c / len(host)) * math.log2(c / len(host)) for c in counts.values()) if host else 0
-    return f
 
 
 def explain(f):
