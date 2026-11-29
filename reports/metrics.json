@@ -1,0 +1,42 @@
+{
+  "dataset": "Hannousse & Yahiouche (2021), doi:10.17632/c2gw7fy2j4.3",
+  "n_urls": 11429,
+  "n_features": 28,
+  "train_size": 9143,
+  "test_size": 2286,
+  "random_state": 42,
+  "test_results": {
+    "XGBoost": {
+      "accuracy": 0.8981,
+      "precision": 0.8984,
+      "recall": 0.8976,
+      "f1": 0.898,
+      "roc_auc": 0.9626,
+      "train_seconds": 0.65
+    },
+    "Random Forest": {
+      "accuracy": 0.8985,
+      "precision": 0.8903,
+      "recall": 0.909,
+      "f1": 0.8996,
+      "roc_auc": 0.9602,
+      "train_seconds": 1.02
+    },
+    "Logistic Regression": {
+      "accuracy": 0.8355,
+      "precision": 0.8373,
+      "recall": 0.8329,
+      "f1": 0.8351,
+      "roc_auc": 0.9134,
+      "train_seconds": 0.06
+    }
+  },
+  "xgboost_cv_accuracy_mean": 0.8874548515109714,
+  "xgboost_cv_accuracy_std": 0.0034658243758512097,
+  "xgboost_confusion_matrix": {
+    "tn": 1027,
+    "fp": 116,
+    "fn": 117,
+    "tp": 1026
+  }
+}
