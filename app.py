@@ -1,4 +1,4 @@
-import re, math
+import os, re, math
 import warnings
 from urllib.parse import urlparse
 from collections import Counter
@@ -11,7 +11,8 @@ warnings.filterwarnings("ignore", category=UserWarning)
 
 app = Flask(__name__)
 
-bundle = joblib.load("phishguard_url_model.pkl")
+MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "phishguard_url_model.pkl")
+bundle = joblib.load(MODEL_PATH)
 model = bundle["model"]
 columns = bundle["columns"]
 
@@ -112,4 +113,5 @@ def index():
 
 
 if __name__ == "__main__":
-    app.run(debug=False, host="127.0.0.1", port=5000)
+    # Local run. On Render, gunicorn starts the app instead (see render.yaml).
+    app.run(debug=False, host="127.0.0.1", port=int(os.environ.get("PORT", 5000)))

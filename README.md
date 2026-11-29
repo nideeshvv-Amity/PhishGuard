@@ -17,14 +17,15 @@ A simple Flask website that checks whether a URL looks safe or like a phishing l
 PhishGuard/
 ├── app.py                    # Flask app, feature extraction, prediction
 ├── phishguard_url_model.pkl  # Trained model + feature column order
-├── requirements.txt
+├── requirements.txt          # Pinned package versions
+├── render.yaml               # Render deployment settings
 ├── templates/index.html      # Web page
 └── static/style.css          # Styling (mobile-friendly)
 ```
 
 ## How to run (Windows)
 
-You need Python 3.9 or newer.
+You need Python 3.11 or newer.
 
 ```bash
 cd D:\PhishGuard
@@ -37,6 +38,16 @@ python app.py
 Then open **http://127.0.0.1:5000** in your browser.
 
 On macOS or Linux, activate the environment with `source venv/bin/activate`.
+
+## Deployment (Render)
+
+The app is deployed on [Render](https://render.com) straight from this GitHub repo.
+
+- `render.yaml` describes the web service: Python 3.11, `pip install -r requirements.txt`, then `gunicorn app:app`.
+- `requirements.txt` pins exact versions so the saved XGBoost model loads the same way it does locally.
+- Every push to `main` triggers a new deploy automatically.
+
+On the free plan the service sleeps after about 15 minutes idle, so the first request after that can take around 30 seconds.
 
 ## Example URLs to try
 
